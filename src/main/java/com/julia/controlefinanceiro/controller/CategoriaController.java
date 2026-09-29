@@ -6,19 +6,17 @@ import com.julia.controlefinanceiro.dto.SaldoResponseDTO;
 import com.julia.controlefinanceiro.model.Categoria;
 import com.julia.controlefinanceiro.service.CategoriaService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+@RequiredArgsConstructor
 @RestController
 public class CategoriaController {
     private final CategoriaService service;
-
-    public CategoriaController(CategoriaService service) {
-        this.service = service;
-    }
 
     @GetMapping("/categorias")
     public ResponseEntity<Page<Categoria>> listarCategorias(Pageable pageable){

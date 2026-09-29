@@ -7,9 +7,9 @@ import com.julia.controlefinanceiro.model.Tipo;
 import com.julia.controlefinanceiro.model.Transacao;
 import com.julia.controlefinanceiro.service.TransacaoService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -18,14 +18,11 @@ import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 public class TransacaoController {
 
     private final TransacaoService service;
-
-    public TransacaoController(TransacaoService service) {
-        this.service = service;
-    }
 
     @GetMapping("/transacoes")
     public ResponseEntity<Page<TransacaoResponseDTO>> listarTransacoes(Pageable pageable){
@@ -104,5 +101,18 @@ public class TransacaoController {
             return ResponseEntity.ok(transacoes);
         }
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/transacoes/pesquisa")
+    public ResponseEntity<Page<Transacao>> pesquisar(@RequestParam(required = false) Tipo tipo,
+                                                     @RequestParam(required = false) String descricao,
+                                                     Pageable pageable){
+        if (tipo == null && descricao == null) {
+            throw new IllegalArgumentException(
+                    "Informe pelo menos um filtro para realizar a pesquisa."
+            );
+        }
+        Page<Transacao> transacaos = service.pesquisa(tipo, descricao, pageable);
+        return ResponseEntity.ok(transacaos);
     }
 }

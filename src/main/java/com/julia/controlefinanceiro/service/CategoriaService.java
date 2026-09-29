@@ -9,6 +9,7 @@ import com.julia.controlefinanceiro.model.Tipo;
 import com.julia.controlefinanceiro.model.Transacao;
 import com.julia.controlefinanceiro.repository.CategoriaRepository;
 import com.julia.controlefinanceiro.repository.TransacaoRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -16,17 +17,12 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.List;
 
+@RequiredArgsConstructor
 @Service
 public class CategoriaService {
     private final CategoriaRepository repository;
     private final TransacaoRepository transacaoRepository;
-
-    public CategoriaService(CategoriaRepository repository, TransacaoRepository transacaoRepository) {
-        this.repository = repository;
-        this.transacaoRepository = transacaoRepository;
-    }
-
-
+    
     public Page<Categoria> listarCategorias(Pageable pageable) {
         return repository.findAll(pageable);
     }

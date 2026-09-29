@@ -1,16 +1,19 @@
 package com.julia.controlefinanceiro.service;
 
-import com.julia.controlefinanceiro.dto.CategoriaResponseDTO;
 import com.julia.controlefinanceiro.dto.SaldoResponseDTO;
 import com.julia.controlefinanceiro.dto.TransacaoRequestDTO;
 import com.julia.controlefinanceiro.dto.TransacaoResponseDTO;
 import com.julia.controlefinanceiro.exception.CategoriaNotFoundException;
 import com.julia.controlefinanceiro.exception.TransacaoNotFoundException;
+import com.julia.controlefinanceiro.mapper.TransacaoMapper;
 import com.julia.controlefinanceiro.model.Categoria;
 import com.julia.controlefinanceiro.model.Tipo;
 import com.julia.controlefinanceiro.model.Transacao;
 import com.julia.controlefinanceiro.repository.CategoriaRepository;
 import com.julia.controlefinanceiro.repository.TransacaoRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -20,89 +23,34 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+@RequiredArgsConstructor
 @Service
 public class TransacaoService {
 
     private final TransacaoRepository repository;
+    private final TransacaoMapper mapper;
 
     private final CategoriaRepository categoriaRepository;
 
-    public TransacaoService(TransacaoRepository repository, CategoriaRepository categoriaRepository) {
-        this.repository = repository;
-        this.categoriaRepository = categoriaRepository;
-    }
-
     public Page<TransacaoResponseDTO> listarTransacoes(Pageable pageable) {
         Page<Transacao> transacoes = repository.findAll(pageable);
-
-        return transacoes.map(transacao -> {
-
-            TransacaoResponseDTO response = new TransacaoResponseDTO();
-
-            response.setId(transacao.getId());
-            response.setDescricao(transacao.getDescricao());
-            response.setValor(transacao.getValor());
-            response.setTipo(transacao.getTipo());
-            response.setData(transacao.getData());
-
-            CategoriaResponseDTO categoriaResponse = new CategoriaResponseDTO();
-            categoriaResponse.setId(transacao.getCategoria().getId());
-            categoriaResponse.setNome(transacao.getCategoria().getNome());
-
-            response.setCategoria(categoriaResponse);
-
-            return response;
-        });
+        return transacoes.map(mapper::toDTO);
     }
 
     public TransacaoResponseDTO buscarTransacao(Long id) {
         Transacao transacao = repository.findById(id).orElseThrow(() -> new TransacaoNotFoundException("Transação não encontrada."));
-
-        TransacaoResponseDTO response = new TransacaoResponseDTO();
-
-        response.setId(transacao.getId());
-        response.setDescricao(transacao.getDescricao());
-        response.setValor(transacao.getValor());
-        response.setTipo(transacao.getTipo());
-        response.setData(transacao.getData());
-
-        CategoriaResponseDTO categoriaResponse = new CategoriaResponseDTO();
-        categoriaResponse.setId(transacao.getCategoria().getId());
-        categoriaResponse.setNome(transacao.getCategoria().getNome());
-
-        response.setCategoria(categoriaResponse);
-
-        return response;
+        return mapper.toDTO(transacao);
     }
 
     public TransacaoResponseDTO adicionarNovaTransacao(TransacaoRequestDTO novaTransacao) {
 
-        Transacao transacao = new Transacao();
-
-        transacao.setDescricao(novaTransacao.getDescricao());
-        transacao.setValor(novaTransacao.getValor());
-        transacao.setTipo(novaTransacao.getTipo());
-        transacao.setData(novaTransacao.getData());
+        Transacao transacao = mapper.toEntity(novaTransacao);
         Categoria categoria = categoriaRepository
                 .findById(novaTransacao.getCategoriaId())
                 .orElseThrow(() -> new CategoriaNotFoundException("Categoria não encontrada."));
         transacao.setCategoria(categoria);
-
         Transacao salva = repository.save(transacao);
-
-        TransacaoResponseDTO response = new TransacaoResponseDTO();
-        response.setId(salva.getId());
-        response.setDescricao(salva.getDescricao());
-        response.setValor(salva.getValor());
-        response.setTipo(salva.getTipo());
-        response.setData(salva.getData());
-
-        CategoriaResponseDTO categoriaResponse = new CategoriaResponseDTO();
-        categoriaResponse.setId(salva.getCategoria().getId());
-        categoriaResponse.setNome(salva.getCategoria().getNome());
-
-        response.setCategoria(categoriaResponse);
-        return response;
+        return mapper.toDTO(salva);
     }
 
     public TransacaoResponseDTO editarTransacao(
@@ -117,25 +65,12 @@ public class TransacaoService {
         transacao.setValor(transacaoAlterada.getValor());
         Categoria categoria = categoriaRepository.findById(transacaoAlterada.getCategoriaId())
                 .orElseThrow(() -> new CategoriaNotFoundException("Categoria não encontrada"));
+
         transacao.setCategoria(categoria);
 
         Transacao atualizada = repository.save(transacao);
 
-        TransacaoResponseDTO response = new TransacaoResponseDTO();
-
-        response.setId(atualizada.getId());
-        response.setDescricao(atualizada.getDescricao());
-        response.setValor(atualizada.getValor());
-        response.setTipo(atualizada.getTipo());
-        response.setData(atualizada.getData());
-
-        CategoriaResponseDTO categoriaResponse = new CategoriaResponseDTO();
-
-        categoriaResponse.setId(atualizada.getCategoria().getId());
-        categoriaResponse.setNome(atualizada.getCategoria().getNome());
-
-        response.setCategoria(categoriaResponse);
-        return response;
+        return mapper.toDTO(atualizada);
     }
 
     public Transacao deletarTransacao(Long id) {
@@ -227,5 +162,14 @@ public class TransacaoService {
             );
         }
         return repository.findByTipoAndDataBetween(tipo, inicio, fim, pageable);
+    }
+
+    public Page<Transacao> pesquisa (Tipo tipo, String descricao, Pageable pageable){
+        Transacao transacao = new Transacao();
+        transacao.setTipo(tipo);
+        transacao.setDescricao(descricao);
+        ExampleMatcher matcher = ExampleMatcher.matching().withIgnoreNullValues().withIgnoreCase().withStringMatcher(ExampleMatcher.StringMatcher.CONTAINING);
+        Example<Transacao> transacaoExample = Example.of(transacao, matcher);
+        return repository.findAll(transacaoExample,pageable);
     }
 }
