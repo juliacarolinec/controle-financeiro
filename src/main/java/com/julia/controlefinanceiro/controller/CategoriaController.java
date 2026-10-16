@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:4200")
 @RestController
 public class CategoriaController {
     private final CategoriaService service;
