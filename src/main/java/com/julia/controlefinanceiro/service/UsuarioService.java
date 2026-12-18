@@ -14,11 +14,22 @@ public class UsuarioService {
 
     public void salvar(Usuario usuario){
         var senha = usuario.getSenha();
-        usuario.setSenha(encoder.encode(senha));
+        if (senha != null) {
+            usuario.setSenha(encoder.encode(senha));
+        }
         repository.save(usuario);
     }
 
     public Usuario obterPorLogin(String login){
+
         return repository.findByLogin(login).orElse(null);
+    }
+
+    public Usuario obterPorEmail(String email) {
+        return repository.findByEmail(email).orElse(null);
+    }
+
+    public Usuario obterPorGoogleId(String googleId) {
+        return repository.findByGoogleId(googleId).orElse(null);
     }
 }

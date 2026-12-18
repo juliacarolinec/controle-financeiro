@@ -9,6 +9,7 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface UsuarioMapper {
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "googleId", ignore = true)
     Usuario toEntity(UsuarioRequestDTO dto);
 
     UsuarioResponseDTO toDTO(Usuario usuario);

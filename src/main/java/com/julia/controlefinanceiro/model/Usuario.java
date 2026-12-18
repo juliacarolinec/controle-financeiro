@@ -17,6 +17,12 @@ public class Usuario {
     @Column(nullable = false, unique = true)
     private String login;
 
-    @Column(nullable = false)
+    @Column
     private String senha;
+
+    @Column(nullable = false)
+    private String email;
+
+    @Column(unique = true)
+    private String googleId;
 }

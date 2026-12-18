@@ -16,6 +16,8 @@ public class CustomAuthentication implements Authentication {
     private final UUID usuarioId;
     private final String login;
 
+    private boolean authenticated = true;
+
     public CustomAuthentication(Usuario usuario) {
         this.usuarioId = usuario.getId();
         this.login = usuario.getLogin();
@@ -43,7 +45,7 @@ public class CustomAuthentication implements Authentication {
 
     @Override
     public boolean isAuthenticated() {
-        return true;
+        return authenticated;
     }
 
     @Override

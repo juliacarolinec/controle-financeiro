@@ -4,6 +4,7 @@ import java.util.UUID;
 
 public record UsuarioResponseDTO(
         UUID id,
-        String login
+        String login,
+        String email
 ) {
 }

@@ -1,6 +1,7 @@
 package com.julia.controlefinanceiro.configuration;
 
 import com.julia.controlefinanceiro.security.CustomUserDetailsService;
+import com.julia.controlefinanceiro.security.LoginSocialSuccessHandler;
 import com.julia.controlefinanceiro.service.UsuarioService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,15 +14,22 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 
 @Configuration @EnableWebSecurity
 public class SecurityConfiguration {
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   LoginSocialSuccessHandler successHandler,
+                                                   SecurityContextRepository securityContextRepository)
             throws Exception {
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)
+                .securityContext(context -> {
+                    context.securityContextRepository(securityContextRepository);
+                })
                 .httpBasic(Customizer.withDefaults())
                 .authorizeHttpRequests(authorize -> {
                     authorize.requestMatchers(
@@ -30,18 +38,18 @@ public class SecurityConfiguration {
 
                     authorize.anyRequest().authenticated();
                 })
-                .oauth2Login(Customizer.withDefaults())
+                .oauth2Login(oauth2 -> {
+                    oauth2.successHandler(successHandler);
+                })
                 .build();
-    }
-
-    public UserDetailsService userDetailsService(
-            UsuarioService usuarioService) {
-
-        return new CustomUserDetailsService(usuarioService);
     }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(10);
+    }
+    @Bean
+    public SecurityContextRepository securityContextRepository(){
+        return new HttpSessionSecurityContextRepository();
     }
 }

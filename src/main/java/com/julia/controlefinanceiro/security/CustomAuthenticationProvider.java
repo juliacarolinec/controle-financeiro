@@ -24,11 +24,19 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
             throws AuthenticationException {
 
         String login = authentication.getName();
-        String senhaDigitada = authentication.getCredentials().toString();
+
+        if (authentication.getCredentials() == null) {
+            throw getErroCredenciaisInvalidas();
+        }
+
+        String senhaDigitada =
+                authentication.getCredentials().toString();
 
         Usuario usuarioEncontrado = usuarioService.obterPorLogin(login);
 
-        if (usuarioEncontrado == null) {
+        if (usuarioEncontrado == null
+                || usuarioEncontrado.getSenha() == null) {
+
             throw getErroCredenciaisInvalidas();
         }
 
