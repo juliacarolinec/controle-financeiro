@@ -9,6 +9,7 @@ import com.julia.controlefinanceiro.model.Tipo;
 import com.julia.controlefinanceiro.model.Transacao;
 import com.julia.controlefinanceiro.repository.CategoriaRepository;
 import com.julia.controlefinanceiro.repository.TransacaoRepository;
+import com.julia.controlefinanceiro.security.SecurityService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,13 +17,15 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 @Service
 public class CategoriaService {
     private final CategoriaRepository repository;
     private final TransacaoRepository transacaoRepository;
-    
+    private final SecurityService securityService;
+
     public Page<Categoria> listarCategorias(Pageable pageable) {
         return repository.findAll(pageable);
     }
@@ -82,12 +85,13 @@ public class CategoriaService {
     }
 
     public SaldoResponseDTO calcularSaldoPorCategoria(Long categoriaId){
+        UUID usuarioId = securityService.obterIdUsuarioLogado();
         repository.findById(categoriaId)
                 .orElseThrow(() ->
                         new CategoriaNotFoundException("Categoria não encontrada.")
                 );
         List<Transacao> transacoes =
-                transacaoRepository.findByCategoriaId(categoriaId);
+                transacaoRepository.findByUsuarioIdAndCategoriaId(usuarioId, categoriaId);
 
         BigDecimal totalReceitas = BigDecimal.ZERO;
         BigDecimal totalDespesas = BigDecimal.ZERO;

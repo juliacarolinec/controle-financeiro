@@ -50,7 +50,7 @@ public class CategoriaController {
     @DeleteMapping("/categorias/{id}")
     public ResponseEntity<Void> deletarCategoria(@PathVariable Long id){
         service.deletarCategoria(id);
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/categorias/{id}/saldo")

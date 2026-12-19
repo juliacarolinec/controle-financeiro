@@ -20,7 +20,6 @@ import java.time.LocalDateTime;
 @Table(schema = "public")
 @EntityListeners(AuditingEntityListener.class)
 public class Transacao {
-
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "transacao_seq")
     @SequenceGenerator(
@@ -48,6 +47,9 @@ public class Transacao {
     @LastModifiedDate
     @Column(name="data_atualizacao")
     private LocalDateTime atualizadoEm;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario usuario;
     public Transacao() {
     }
 

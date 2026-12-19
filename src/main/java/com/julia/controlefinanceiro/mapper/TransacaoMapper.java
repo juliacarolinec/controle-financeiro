@@ -14,6 +14,7 @@ public interface TransacaoMapper {
     @Mapping(
             target = "categoria", ignore = true
     )
+    @Mapping(target = "usuario", ignore = true)
     Transacao toEntity(TransacaoRequestDTO dto);
     TransacaoResponseDTO toDTO(Transacao transacao);
     CategoriaResponseDTO toDTO(Categoria categoria);

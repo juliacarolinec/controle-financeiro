@@ -4,7 +4,6 @@ import com.julia.controlefinanceiro.dto.SaldoResponseDTO;
 import com.julia.controlefinanceiro.dto.TransacaoRequestDTO;
 import com.julia.controlefinanceiro.dto.TransacaoResponseDTO;
 import com.julia.controlefinanceiro.model.Tipo;
-import com.julia.controlefinanceiro.model.Transacao;
 import com.julia.controlefinanceiro.service.TransacaoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,10 +27,7 @@ public class TransacaoController {
     @GetMapping("/transacoes")
     public ResponseEntity<Page<TransacaoResponseDTO>> listarTransacoes(Pageable pageable){
         Page<TransacaoResponseDTO> transacoes = service.listarTransacoes(pageable);
-        if(!transacoes.isEmpty()){
-            return ResponseEntity.ok(transacoes);
-        }
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(transacoes);
     }
 
     @GetMapping("/transacoes/{id}")
@@ -51,33 +47,27 @@ public class TransacaoController {
     public ResponseEntity<TransacaoResponseDTO> editarTransacao(@PathVariable Long id,
                                     @Valid @RequestBody TransacaoRequestDTO transacaoAlterada){
         TransacaoResponseDTO transacao = service.editarTransacao(id, transacaoAlterada);
-        if(transacao!=null){
-            return ResponseEntity.ok(transacao);
-        }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(transacao);
     }
 
     @DeleteMapping("/transacoes/{id}")
-    public ResponseEntity<Transacao> deletarTransacao(@PathVariable Long id){
-        Transacao transacao = service.deletarTransacao(id);
-        if(transacao!=null){
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<Void> deletarTransacao(@PathVariable Long id){
+         service.deletarTransacao(id);
+         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/transacoes/tipo/{tipo}")
-    public List<Transacao> pesquisarPorTipo(@PathVariable Tipo tipo){
+    public List<TransacaoResponseDTO> pesquisarPorTipo(@PathVariable Tipo tipo){
         return service.pesquisarPorTipo(tipo);
     }
 
     @GetMapping("/transacoes/data")
-    public List<Transacao> pesquisarPorData(@RequestParam LocalDate data){
+    public List<TransacaoResponseDTO> pesquisarPorData(@RequestParam LocalDate data){
         return service.pesquisarPorData(data);
     }
 
     @GetMapping("/transacoes/periodo")
-    public List<Transacao> pesquisarTransacoesPorPeriodo(@RequestParam LocalDate inicio, @RequestParam LocalDate fim){
+    public List<TransacaoResponseDTO> pesquisarTransacoesPorPeriodo(@RequestParam LocalDate inicio, @RequestParam LocalDate fim){
         return service.pesquisarPorPeriodo(inicio, fim);
     }
 
@@ -93,11 +83,11 @@ public class TransacaoController {
     }
 
     @GetMapping("/transacoes/filtro")
-    public ResponseEntity<Page<Transacao>> pesquisarPorTipoEPeriodo(@RequestParam Tipo tipo,
+    public ResponseEntity<Page<TransacaoResponseDTO>> pesquisarPorTipoEPeriodo(@RequestParam Tipo tipo,
                                                                     @RequestParam LocalDate inicio,
                                                                     @RequestParam LocalDate fim,
                                                                     Pageable pageable){
-        Page<Transacao> transacoes = service.pesquisarPorTipoEPeriodo(tipo, inicio, fim, pageable);
+        Page<TransacaoResponseDTO> transacoes = service.pesquisarPorTipoEPeriodo(tipo, inicio, fim, pageable);
         if(!transacoes.isEmpty()){
             return ResponseEntity.ok(transacoes);
         }
@@ -105,7 +95,7 @@ public class TransacaoController {
     }
 
     @GetMapping("/transacoes/pesquisa")
-    public ResponseEntity<Page<Transacao>> pesquisar(@RequestParam(required = false) Tipo tipo,
+    public ResponseEntity<Page<TransacaoResponseDTO>> pesquisar(@RequestParam(required = false) Tipo tipo,
                                                      @RequestParam(required = false) String descricao,
                                                      Pageable pageable){
         if (tipo == null && descricao == null) {
@@ -113,7 +103,7 @@ public class TransacaoController {
                     "Informe pelo menos um filtro para realizar a pesquisa."
             );
         }
-        Page<Transacao> transacaos = service.pesquisa(tipo, descricao, pageable);
+        Page<TransacaoResponseDTO> transacaos = service.pesquisa(tipo, descricao, pageable);
         return ResponseEntity.ok(transacaos);
     }
 }

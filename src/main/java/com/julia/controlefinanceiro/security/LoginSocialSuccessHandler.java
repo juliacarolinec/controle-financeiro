@@ -1,7 +1,6 @@
 package com.julia.controlefinanceiro.security;
 
 import com.julia.controlefinanceiro.model.Usuario;
-import com.julia.controlefinanceiro.security.CustomAuthentication;
 import com.julia.controlefinanceiro.service.UsuarioService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,6 +32,13 @@ public class LoginSocialSuccessHandler
             HttpServletResponse response,
             Authentication authentication)
             throws IOException, ServletException {
+        SecurityContextHolder.clearContext();
+
+        securityContextRepository.saveContext(
+                SecurityContextHolder.createEmptyContext(),
+                request,
+                response
+        );
 
         OAuth2AuthenticationToken token =
                 (OAuth2AuthenticationToken) authentication;
