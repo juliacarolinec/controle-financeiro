@@ -3,8 +3,8 @@ spring:
     name: controle-financeiro
   datasource:
     url: jdbc:postgresql://localhost:5432/controle-financeiro
-    username: financeiro
-    password: investimento
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     show-sql: true
@@ -19,3 +19,7 @@ spring:
           google:
             client-id: ${GOOGLE_CLIENT_ID}
             client-secret: ${GOOGLE_CLIENT_SECRET}
+saveflow:
+  oauth2:
+    issuer: ${SAVEFLOW_ISSUER:http://localhost:8080}
+    redirect-uri: ${SAVEFLOW_REDIRECT_URI:http://localhost:4200/auth/callback}

@@ -5,6 +5,7 @@ import com.julia.controlefinanceiro.security.LoginSocialSuccessHandler;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.Customizer;
@@ -25,6 +26,7 @@ import java.util.List;
 @Configuration @EnableWebSecurity @EnableMethodSecurity
 public class SecurityConfiguration {
     @Bean
+    @Order(2)
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    LoginSocialSuccessHandler successHandler,
                                                    SecurityContextRepository securityContextRepository)
