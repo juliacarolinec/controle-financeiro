@@ -1,6 +1,7 @@
 package com.julia.controlefinanceiro.configuration;
 
 import com.julia.controlefinanceiro.service.ClientService;
+import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
@@ -31,13 +32,14 @@ import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.KeyStore;
 import java.util.List;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.time.Duration;
-import java.util.UUID;
 
 @Configuration
 public class AuthorizationServerConfiguration {
@@ -80,34 +82,31 @@ public class AuthorizationServerConfiguration {
     }
 
     @Bean
-    public JWKSource<SecurityContext> jwkSource() throws Exception {
+    public JWKSource<SecurityContext> jwkSource(
+            @Value("${saveflow.oauth2.keystore-path}") String caminho,
+            @Value("${saveflow.oauth2.keystore-password}") String senha,
+            @Value("${saveflow.oauth2.keystore-alias}") String alias)
+            throws Exception {
 
-        RSAKey rsaKey = gerarChaveRSA();
+        KeyStore keyStore = KeyStore.getInstance("PKCS12");
 
-        JWKSet jwkSet = new JWKSet(rsaKey);
+        try (InputStream input = Files.newInputStream(Path.of(caminho))) {
+            keyStore.load(input, senha.toCharArray());
+        }
 
-        return new ImmutableJWKSet<>(jwkSet);
-    }
+        RSAPrivateKey privateKey = (RSAPrivateKey)
+                keyStore.getKey(alias, senha.toCharArray());
 
-    private RSAKey gerarChaveRSA() throws Exception {
+        RSAPublicKey publicKey = (RSAPublicKey)
+                keyStore.getCertificate(alias).getPublicKey();
 
-        KeyPairGenerator keyPairGenerator =
-                KeyPairGenerator.getInstance("RSA");
-
-        keyPairGenerator.initialize(2048);
-
-        KeyPair keyPair = keyPairGenerator.generateKeyPair();
-
-        RSAPublicKey chavePublica =
-                (RSAPublicKey) keyPair.getPublic();
-
-        RSAPrivateKey chavePrivada =
-                (RSAPrivateKey) keyPair.getPrivate();
-
-        return new RSAKey.Builder(chavePublica)
-                .privateKey(chavePrivada)
-                .keyID(UUID.randomUUID().toString())
+        RSAKey rsaKey = new RSAKey.Builder(publicKey)
+                .privateKey(privateKey)
+                .algorithm(JWSAlgorithm.RS256)
+                .keyIDFromThumbprint()
                 .build();
+
+        return new ImmutableJWKSet<>(new JWKSet(rsaKey));
     }
 
     @Bean

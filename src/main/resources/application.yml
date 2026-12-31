@@ -23,3 +23,6 @@ saveflow:
   oauth2:
     issuer: ${SAVEFLOW_ISSUER:http://localhost:8080}
     redirect-uri: ${SAVEFLOW_REDIRECT_URI:http://localhost:4200/auth/callback}
+    keystore-path: ${SAVEFLOW_KEYSTORE_PATH}
+    keystore-password: ${SAVEFLOW_KEYSTORE_PASSWORD}
+    keystore-alias: saveflow-jwt
