@@ -200,6 +200,7 @@ public class TransacaoService {
 
         Transacao transacao = new Transacao();
 
+        transacao.setUsuario(usuario);
         transacao.setTipo(tipo);
         transacao.setDescricao(descricao);
 

@@ -24,7 +24,14 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
+import com.julia.controlefinanceiro.security.CustomAuthentication;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
+import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
+import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
+import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 
+import java.util.List;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.interfaces.RSAPrivateKey;
@@ -146,5 +153,28 @@ public class AuthorizationServerConfiguration {
                         )
                 )
                 .build();
+    }
+
+    @Bean
+    public OAuth2TokenCustomizer<JwtEncodingContext> jwtCustomizer() {
+
+        return context -> {
+
+            if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())
+                    || !context.getAuthorizedScopes().contains("saveflow.api")) {
+                return;
+            }
+
+            if (context.getPrincipal() instanceof CustomAuthentication authentication
+                    && authentication.isAuthenticated()) {
+
+                context.getClaims()
+                        .claim("usuario_id", authentication.getUsuarioId().toString())
+                        .audience(List.of("saveflow-api"));
+
+            } else {
+                throw new OAuth2AuthenticationException(OAuth2ErrorCodes.SERVER_ERROR);
+            }
+        };
     }
 }

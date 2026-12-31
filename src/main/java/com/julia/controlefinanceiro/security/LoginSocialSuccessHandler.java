@@ -9,12 +9,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.authority.FactorGrantedAuthority;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.io.IOException;
 
 @Component
@@ -77,7 +79,13 @@ public class LoginSocialSuccessHandler
             usuario = cadastrarUsuario(email, googleId);
         }
 
-        authentication = new CustomAuthentication(usuario);
+        authentication = new CustomAuthentication(
+                usuario,
+                FactorGrantedAuthority
+                        .withAuthority(FactorGrantedAuthority.AUTHORIZATION_CODE_AUTHORITY)
+                        .issuedAt(Instant.now())
+                        .build()
+        );
 
         SecurityContext context =
                 SecurityContextHolder.createEmptyContext();

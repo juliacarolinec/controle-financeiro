@@ -2,12 +2,14 @@ package com.julia.controlefinanceiro.security;
 
 import com.julia.controlefinanceiro.model.Usuario;
 import com.julia.controlefinanceiro.service.UsuarioService;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.authority.FactorGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -46,7 +48,13 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
                 senhaDigitada, senhaCriptografada);
 
         if (senhasBatem) {
-            return new CustomAuthentication(usuarioEncontrado);
+            return new CustomAuthentication(
+                    usuarioEncontrado,
+                    FactorGrantedAuthority
+                            .withAuthority(FactorGrantedAuthority.PASSWORD_AUTHORITY)
+                            .issuedAt(Instant.now())
+                            .build()
+            );
         }
 
         throw getErroCredenciaisInvalidas();

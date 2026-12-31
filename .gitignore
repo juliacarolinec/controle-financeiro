@@ -31,3 +31,13 @@ build/
 
 ### VS Code ###
 .vscode/
+
+.env
+.env.*
+*.p12
+*.pfx
+*.jks
+*.key
+*.pem
+application-local.yml
+application-local.properties

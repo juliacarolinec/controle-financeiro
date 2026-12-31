@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.FactorGrantedAuthority;
 
 import java.util.Collection;
 import java.util.List;
@@ -15,17 +16,21 @@ import java.util.UUID;
 public class CustomAuthentication implements Authentication {
     private final UUID usuarioId;
     private final String login;
+    private final FactorGrantedAuthority fatorAutenticacao;
 
     private boolean authenticated = true;
 
-    public CustomAuthentication(Usuario usuario) {
+    public CustomAuthentication(
+            Usuario usuario,
+            FactorGrantedAuthority fatorAutenticacao) {
         this.usuarioId = usuario.getId();
         this.login = usuario.getLogin();
+        this.fatorAutenticacao = fatorAutenticacao;
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+        return List.of(fatorAutenticacao);
     }
 
     @Override
