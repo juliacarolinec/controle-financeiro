@@ -26,3 +26,4 @@ saveflow:
     keystore-path: ${SAVEFLOW_KEYSTORE_PATH}
     keystore-password: ${SAVEFLOW_KEYSTORE_PASSWORD}
     keystore-alias: saveflow-jwt
+    login-uri: ${SAVEFLOW_LOGIN_URI:http://localhost:4200/login}

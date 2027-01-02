@@ -95,6 +95,7 @@ public class SecurityConfiguration {
                         "/default-ui.css",
                         "/favicon.ico"
                 )
+                .cors(Customizer.withDefaults())
                 .authenticationProvider(provider)
                 .securityContext(context -> context
                         .securityContextRepository(securityContextRepository))
@@ -104,14 +105,21 @@ public class SecurityConfiguration {
                             "/login/**",
                             "/oauth2/authorization/**"
                     ).permitAll();
+
                     authorize.requestMatchers(
                             HttpMethod.GET, "/default-ui.css", "/favicon.ico"
                     ).permitAll();
 
                     authorize.anyRequest().authenticated();
                 })
-                .formLogin(Customizer.withDefaults())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .failureUrl("/login?error")
+                        .permitAll())
                 .oauth2Login(oauth2 -> oauth2
+                        .loginPage("/login")
+                        .failureUrl("/login?error")
                         .successHandler(successHandler))
                 .build();
     }
@@ -167,7 +175,9 @@ public class SecurityConfiguration {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
+        configuration.setAllowedOrigins(
+                List.of("http://localhost:4200")
+        );
 
         configuration.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
@@ -177,9 +187,17 @@ public class SecurityConfiguration {
                 List.of("Authorization", "Content-Type")
         );
 
+        CorsConfiguration loginConfiguration =
+                new CorsConfiguration(configuration);
+
+        loginConfiguration.setAllowCredentials(true);
+
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
 
+        source.registerCorsConfiguration("/login", loginConfiguration);
+        source.registerCorsConfiguration("/login/**", loginConfiguration);
+        source.registerCorsConfiguration("/logout", loginConfiguration);
         source.registerCorsConfiguration("/**", configuration);
 
         return source;
